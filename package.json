@@ -1,0 +1,18 @@
+{
+  "name": "heartbeat-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "heartbeat": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "bun-types": "latest"
+  }
+}
