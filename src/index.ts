@@ -9,6 +9,12 @@ import { registerJob, unregisterJob, plistPath } from './scheduler.ts'
 const args = process.argv.slice(2)
 const cmd = args[0]
 
+function formatLocalTime(iso: string): string {
+  const d = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
 async function cmdInit(target = '.') {
   const abs = resolve(target)
   const dest = join(abs, 'HEARTBEAT.md')
@@ -62,7 +68,7 @@ async function cmdList() {
     w.name,
     Array.isArray(w.schedule) ? w.schedule.join(', ') : w.schedule,
     w.enabled ? 'yes' : 'no',
-    lastRun[w.taskId] ? lastRun[w.taskId].slice(0, 19).replace('T', ' ') : 'never',
+    lastRun[w.taskId] ? formatLocalTime(lastRun[w.taskId]) : 'never',
   ])
   const widths = header.map((h, i) => Math.max(h.length, ...rows.map(r => r[i].length)))
   const fmt = (row: string[]) => row.map((c, i) => c.padEnd(widths[i])).join('  ')
@@ -92,8 +98,7 @@ async function cmdLogs(target?: string) {
   if (!entries.length) { console.log('No logs found.'); return }
   for (const e of entries) {
     const icon = e.status === 'ok' ? '✓' : e.status === 'attention' ? '!' : '✗'
-    const ts = e.ts.slice(0, 19).replace('T', ' ')
-    console.log(`${ts}  ${icon} [${e.taskId}] ${e.name}  ${e.message}`)
+    console.log(`${formatLocalTime(e.ts)}  ${icon} [${e.taskId}] ${e.name}  ${e.message}`)
   }
 }
 
