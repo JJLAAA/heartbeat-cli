@@ -9,13 +9,14 @@ export interface LogEntry {
   status: 'ok' | 'attention' | 'error'
   message: string
   durationMs: number
+  prompt: string
   raw: string
 }
 
 const LOGS_PATH = join(HEARTBEAT_DIR, 'heartbeats.jsonl')
 
 export async function appendLog(entry: LogEntry): Promise<void> {
-  const line = JSON.stringify(entry) + '\n'
+  const line = JSON.stringify(entry, null, 2) + '\n'
   const f = Bun.file(LOGS_PATH)
   const existing = (await f.exists()) ? await f.text() : ''
   await Bun.write(LOGS_PATH, existing + line)

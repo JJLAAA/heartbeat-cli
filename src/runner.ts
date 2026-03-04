@@ -5,6 +5,7 @@ export interface RunResult {
   status: 'ok' | 'attention' | 'error'
   message: string
   durationMs: number
+  prompt: string
   raw: string
 }
 
@@ -53,16 +54,15 @@ export async function runHeartbeat(
   const durationMs = Date.now() - start
 
   if (timedOut) {
-    const entry = { ts: new Date().toISOString(), taskId, name, workspacePath: abs, status: 'error' as const, message: 'timeout', durationMs, raw: rawOutput.slice(0, 2000) }
+    const entry = { ts: new Date().toISOString(), taskId, name, workspacePath: abs, status: 'error' as const, message: 'timeout', durationMs, prompt, raw: rawOutput }
     await appendLog(entry)
     return entry
   }
 
   const finalText = extractFinalText(rawOutput)
   const { status, message } = classify(finalText)
-  const raw = rawOutput.slice(0, 2000)
 
-  const entry = { ts: new Date().toISOString(), taskId, name, workspacePath: abs, status, message, durationMs, raw }
+  const entry = { ts: new Date().toISOString(), taskId, name, workspacePath: abs, status, message, durationMs, prompt, raw: rawOutput }
   await appendLog(entry)
   return entry
 }
